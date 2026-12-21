@@ -1,231 +1,327 @@
+<div align="center">
+
+<img src="frontend/src/assets/logo.svg" alt="MEMORA logo" width="76" />
+
 # MEMORA
 
-A private, multimodal personal journal. MEMORA lets a single user capture
-their life as **text entries, voice memos, photos, and the people around
-them**, and — later on — get AI-generated summaries of it all.
+### Keep the days that make a life.
 
-This repository contains the **backend scaffold, shared accounts /
-session-authentication foundation, and the Module 4 media library** (owner-scoped
-uploads, gallery API, and local ComfyUI image generation). The journal, audio,
-summaries, and people modules are still empty — no models and no endpoints yet.
-Image generation uses **local ComfyUI and a locally installed Stable Diffusion
-model**; there are no hosted generation APIs, API credits, or Hugging Face
-tokens. ComfyUI must be installed and configured separately (see
-[`docs/COMFYUI.md`](docs/COMFYUI.md)).
+A private, multimodal journal that turns **words, voice, photos and people** into memories you can revisit — with AI summaries, semantic search and local illustrations.
 
-- **Backend:** Django 5 + Django REST Framework
-- **Database (local dev):** SQLite
-- **Admin:** Django's built-in admin site (`/admin/`)
-- **Frontend:** React app in `frontend/` (separate dev server)
-- **Image generation:** local ComfyUI HTTP API (not installed by this repo)
+<br />
 
----
+<a href="https://funny-mooncake-2bf29d.netlify.app/">
+  <img src="https://img.shields.io/badge/OPEN%20LIVE%20DEMO-6D4AFF?style=for-the-badge&labelColor=2E1A47" alt="Open the MEMORA live demo" />
+</a>
 
-## Project layout
+<sub>[funny-mooncake-2bf29d.netlify.app](https://funny-mooncake-2bf29d.netlify.app/)</sub>
 
-```
-MEMORA/
-├── manage.py                 # Django's command-line entry point
-├── requirements.txt          # Python dependencies (pinned)
-├── .env.example              # Template for your local .env (no secrets committed)
-├── config/                   # Project configuration ("the Django project")
-│   ├── settings.py           # All settings live here
-│   ├── urls.py               # Root URL routes
-│   ├── wsgi.py / asgi.py     # Server entry points
-├── apps/                     # All local Django apps live under this package
-│   ├── accounts/             # Users & session authentication
-│   ├── journal/              # Text journal entries
-│   ├── audio/                # Voice memos / recordings
-│   ├── summaries/            # AI-generated summaries (future)
-│   ├── media_library/        # Photos, uploads & AI-generated images
-│   └── people/               # People mentioned in entries
-├── docs/
-│   ├── API_CONTRACT.md       # Shared API contract
-│   ├── COMFYUI.md            # Local image-generation setup and smoke test
-│   └── TEAM_WORKFLOW.md      # How we work together (branches, commits, PRs)
-└── frontend/                 # React app (separate dev server)
-```
+<br /><br />
 
-Each app under `apps/` follows the same standard Django layout
-(`models.py`, `views.py`, `admin.py`, `urls.py`, `tests.py`, `migrations/`).
+![React](https://img.shields.io/badge/React-18-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.2-092E20?style=flat-square&logo=django&logoColor=white)
+![Django REST Framework](https://img.shields.io/badge/DRF-3.18-A30000?style=flat-square)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
+
+![Groq](https://img.shields.io/badge/Groq-Whisper%20%2B%20GPT--OSS-F55036?style=flat-square)
+![Google Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
+![ComfyUI](https://img.shields.io/badge/ComfyUI-Stable%20Diffusion%201.5-6B4FBB?style=flat-square)
+![face_recognition](https://img.shields.io/badge/face__recognition-dlib-2F6F4E?style=flat-square)
+![Netlify](https://img.shields.io/badge/Netlify-Deployed-00C7B7?style=flat-square&logo=netlify&logoColor=white)
+
+</div>
+
+[Overview](#overview) · [Key Features](#key-features) · [Screenshots](#screenshots) · [Tech Stack](#tech-stack) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Project Structure](#project-structure) · [Contributors](#contributors)
 
 ---
 
-## Getting started (first time)
+## Overview
 
-All commands are run from the project root (the folder with `manage.py`).
+**MEMORA** solves a simple problem: your days are split across notes apps, camera rolls and voice recordings, and none of them remember each other. MEMORA puts them in one private space, built for a single reader — you.
 
-### 1. Create and activate a virtual environment
+It is a working full-stack application, not a mockup. You can write journal entries, record or upload voice memos, keep photos and AI illustrations, and group the people who appear in them. The backend then adds an intelligence layer: transcripts and sentiment from speech, recaps and moods from your writing, semantic search across memories, face suggestions for photos, and illustrations generated on your own machine.
 
-A virtual environment keeps this project's packages separate from the rest
-of your computer.
+Every account sees only its own data. Every AI result is labelled as AI, and the app never substitutes fake output when a service is not configured.
+
+---
+
+## Key Features
+
+| AI capability | What it does | Powered by |
+| --- | --- | --- |
+| **Voice intelligence** | Transcribes a memo, detects the spoken language, reads sentiment and writes a short summary | Groq Whisper + GPT-OSS 20B |
+| **AI reflections** | Turns one of your journal entries into a summary, mood, themes and an illustration prompt | Google Gemini |
+| **AI journal search** | Analyses a natural-language query into themes and sentiments, then expands synonyms | Groq + local fallback |
+| **Local image generation** | Creates illustrations from a prompt, a journal entry or a saved reflection | ComfyUI + Stable Diffusion 1.5 |
+| **Face grouping** | Detects and encodes faces in your photos and suggests who each face belongs to | `face_recognition` + dlib |
+| **Read aloud** | Speaks voice transcripts, reflections and memory-book pages in the browser | Web Speech API |
+
+### 📝 Journal
+
+- Write, edit and delete personal entries, with optional sentiment and recap fields.
+- Search by title, date range and sentiment, or run an **AI Analysis** search that breaks a free-form query into themes, keywords and sentiments. It uses Groq when available and falls back to a local synonym map.
+- Entry bodies stay private: the media generator only ever receives a title and recap, never the full text.
+
+### 🎙 Voice memos
+
+- Record in the browser or upload MP3, WAV, WebM, MP4 or OGG (up to 25 MB).
+- A background worker runs the AI pipeline: **Whisper** transcription, then an LLM that detects the spoken language, the sentiment with a confidence score, and a summary of at most 40 words. The UI polls and shows live status.
+- Correct the transcript or summary by hand, replace the recording to re-run the analysis, or send the transcript into the journal with one click.
+- Read a memo aloud with pause, resume and stop controls. A built-in accessibility panel offers larger text, high contrast, dark mode, stronger focus outlines, screen-reader announcements and keyboard shortcuts.
+
+### ✨ Reflections and the Memory Book
+
+- Generate a reflection from one of your own journal entries: **summary, mood, themes and an illustration prompt**, with strict model-output validation.
+- Create, edit, delete and browse reflections, and search them with **local concept search** that ranks matches in themes, summary text and mood, bridging French and English terms without calling an AI model.
+- Open **My Story**, a memory book built from your saved reflections: a cover, page-by-page or two-page reading, keyboard and swipe navigation, and read-aloud with speed control.
+- Customise the book with six covers, six page themes and three typography presets. Preferences are saved per user. A saved reflection's illustration prompt can be sent straight to the local image generator.
+
+### 🖼 Media library
+
+- Upload photos (JPEG, PNG, WebP up to 10 MB and 40 megapixels), then organise them into **collections**, mark favourites, browse a gallery or a timeline, and link images to journal entries.
+- Generate AI illustrations through **local ComfyUI**: from a typed prompt, a journal entry, or a summary's stored illustration prompt. Prompt precedence, ownership checks and size/step limits are enforced on the server.
+- Generated images are re-encoded to clean PNG, so prompt data and EXIF metadata are stripped. Every AI image is clearly labelled in the gallery, result panel and detail dialog.
+
+### 👥 People
+
+- Add the people in your memories, with an optional avatar, and open a personal album for each person.
+- Upload photos and MEMORA detects faces locally, stores an encoding and crop for each face, and suggests an existing person when the face distance is close enough.
+- Confirm a suggestion, assign a face to another person, or remove it.
+
+### 🔐 Accounts and admin
+
+- Session-based authentication with CSRF protection, email verification (SMTP in production, console output in local development), password reset and an editable profile.
+- Accounts lock temporarily after repeated failed sign-ins.
+- Three roles — **Administrator**, **Manager** and **Member** — are wired to real Django groups and permissions. Staff can manage users from a dedicated admin page, and Django admin lives at a non-default URL.
+
+<details>
+<summary><strong>Engineering highlights</strong> (security, AI reliability, accessibility, testing)</summary>
+
+<br />
+
+- **Owner-scoped by default.** Queries filter on the signed-in user. Foreign IDs return `404` or a generic `400`, and the client can never set `owner`, provenance or status fields.
+- **Secrets stay on the server.** Groq and Gemini keys are read only by the Django service layer. No AI key, prompt or provider response is logged, and nothing secret is sent to the browser.
+- **Honest AI failures.** Missing keys, quota limits, rate limits, timeouts, rejected audio formats and unavailable models each produce a specific, actionable error. A failed memo is marked failed — never filled with a fake transcript.
+- **Safe image generation.** The workflow template is validated before use, the checkpoint is configurable, request fields are allow-listed, and generated files must match the requested dimensions. No partial row or file is stored when generation fails.
+- **Accessibility built in.** Semantic landmarks and labels, keyboard-operated dialogs, focus restoration, live regions, reduced-motion support, and user-adjustable text size, contrast, theme and focus styles.
+- **Tested and checked in CI.** Django tests and Vitest + Testing Library suites cover the API, AI failure paths, ownership rules and UI behaviour. GitHub Actions runs Django checks and the backend suite on every push and pull request, with a minimum of 60% coverage enforced.
+
+</details>
+
+---
+
+## Screenshots
+
+> Captured from the running application with sample data.
+
+| Landing | Dashboard |
+| --- | --- |
+| ![MEMORA landing page](docs/screenshots/landing.jpg) | ![MEMORA dashboard](docs/screenshots/dashboard.jpg) |
+
+| Journal | Voice memos |
+| --- | --- |
+| ![Journal page](docs/screenshots/journal.jpg) | ![Voice memos page](docs/screenshots/voice-memos.jpg) |
+
+| Reflections | Memory Book cover |
+| --- | --- |
+| ![AI reflections page](docs/screenshots/reflections.jpg) | ![My Story memory book cover](docs/screenshots/memory-book-cover.jpg) |
+
+| Memory Book reading view | Media library |
+| --- | --- |
+| ![Memory book pages with read-aloud controls](docs/screenshots/memory-book-page.jpg) | ![Media library with collections](docs/screenshots/media-library.jpg) |
+
+| People | |
+| --- | --- |
+| ![People page](docs/screenshots/people.jpg) | |
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 18, TypeScript 5.6, Vite 5, React Router 6, CSS design tokens, Web Speech API, MediaRecorder API, Vitest + Testing Library |
+| **Backend** | Django 5.2, Django REST Framework 3.18, session auth + CSRF, Pillow, mutagen, `requests`, `google-genai`, `groq` SDK |
+| **Database** | SQLite for local development, accessed through the Django ORM |
+| **AI / ML** | Groq Whisper (`whisper-large-v3-turbo`), Groq GPT-OSS 20B for language, sentiment and summaries, Google Gemini for reflections, local ComfyUI + Stable Diffusion 1.5 for illustrations, `face_recognition` + dlib for face detection |
+| **Deployment & CI** | Netlify for the frontend live demo, GitHub Actions for backend checks, tests and coverage, GitHub for source control |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Client["Browser — React SPA"]
+    UI["React + TypeScript UI"]
+    Native["Web Speech API<br/>MediaRecorder"]
+  end
+
+  subgraph Server["Django REST API"]
+    API["DRF endpoints<br/>Session auth + CSRF<br/>Owner-scoped queries"]
+    Jobs["Background thread<br/>(audio pipeline)"]
+  end
+
+  DB[("SQLite")]
+  Files[("Local media storage")]
+  Groq["Groq API<br/>Whisper + GPT-OSS 20B"]
+  Gemini["Google Gemini API"]
+  Comfy["Local ComfyUI<br/>Stable Diffusion 1.5"]
+  Face["face_recognition / dlib"]
+
+  UI -->|"JSON + multipart /api/*"| API
+  Native -.->|"speech + recordings"| UI
+
+  API --> DB
+  API --> Files
+  API --> Gemini
+  API --> Comfy
+  API --> Face
+  API --> Jobs
+  Jobs --> Groq
+  API --> Groq
+```
+
+- **One origin in development.** The Vite dev server proxies `/api` and `/media` to Django, so session and CSRF cookies work without cross-site configuration.
+- **AI runs server-side.** The browser never calls Groq, Gemini or ComfyUI. It only talks to the Django API and uses native browser speech synthesis for read-aloud.
+- **Media is stored locally in development.** Uploaded and generated files live under `media/`. In production, files should be delivered through authenticated storage.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Python 3.11+** (CI uses Python 3.11)
+- **Node.js 18+** and npm
+- **Git**
+
+Optional, for the AI features:
+
+| Feature | What you need |
+| --- | --- |
+| Voice memos + AI journal search | A `GROQ_API_KEY` from [console.groq.com](https://console.groq.com/keys) |
+| AI reflections | A `GEMINI_API_KEY` and an accessible `GEMINI_MODEL` |
+| AI illustrations | Local ComfyUI + a Stable Diffusion checkpoint — see [`docs/COMFYUI.md`](docs/COMFYUI.md) |
+| Verification and reset emails | SMTP credentials; without them, emails print in the server terminal |
+
+### 1. Backend
 
 ```bash
 python -m venv .venv
-```
+source .venv/Scripts/activate        # Windows (Git Bash)
+# source .venv/bin/activate          # macOS / Linux
+# .venv\Scripts\Activate.ps1         # Windows (PowerShell)
 
-Activate it:
-
-- **Windows (Git Bash):** `source .venv/Scripts/activate`
-- **Windows (PowerShell):** `.venv\Scripts\Activate.ps1`
-- **macOS / Linux:** `source .venv/bin/activate`
-
-### 2. Install the dependencies
-
-```bash
 pip install --no-deps -r requirements.txt
-```
-
-This installs everything listed in `requirements.txt` (Django, DRF,
-django-cors-headers, python-dotenv, Pillow, requests, ...).
-
-`face_recognition` declares `dlib>=19.7` in its package metadata, while
-`dlib-bin` provides the same `dlib` module from a precompiled wheel under a
-different distribution name. `--no-deps` prevents pip from trying to build
-`dlib` from source; all dependencies, including transitive ones, are already
-pinned in `requirements.txt`. For the same reason, `pip check` reports `dlib`
-as missing even though `import dlib` works — this is expected.
-
-### 3. Create your local `.env` file
-
-The app reads secrets and machine-specific values from a `.env` file that
-is **never committed**. Copy the template:
-
-```bash
 cp .env.example .env
-```
-
-Then open `.env` and fill in values. For local development the defaults
-already work — you can leave it as-is for now. `.env` is listed in
-`.gitignore`, so your secrets stay on your machine.
-
-### 4. Create the database tables
-
-```bash
 python manage.py migrate
+python manage.py runserver
 ```
 
-This creates `db.sqlite3` and the standard Django tables (users, sessions,
-etc.). The file is git-ignored.
+`--no-deps` is required: `dlib-bin` supplies the `dlib` module from a prebuilt wheel, so pip must not try to build the source-only `dlib` package.
 
-### 5. (Optional) Create an admin user
+The API is now at `http://127.0.0.1:8000`. Django admin is at `http://127.0.0.1:8000/memory-admin/` by default. Create a staff account with:
 
 ```bash
 python manage.py createsuperuser
 ```
 
-Follow the prompts, then you can log in at `http://127.0.0.1:8000/admin/`.
+### 2. Frontend
 
-### 6. Run the development server
+Open a second terminal:
 
 ```bash
-python manage.py runserver
+cd frontend
+npm install
+npm run dev
 ```
 
-Open `http://127.0.0.1:8000/` in your browser. Press `Ctrl+C` to stop.
+Open **http://localhost:3000**. The Vite proxy forwards `/api` and `/media` to `http://127.0.0.1:8000`. Set `VITE_API_BASE_URL` in `frontend/.env.local` only when the API runs on a different origin. Never put secrets in `VITE_*` variables.
+
+### 3. Add your AI keys (optional)
+
+Edit the root `.env` file:
+
+```env
+GROQ_API_KEY=...
+GEMINI_API_KEY=...
+GEMINI_MODEL=...
+COMFYUI_BASE_URL=http://127.0.0.1:8188
+COMFYUI_CHECKPOINT=your-checkpoint-filename.safetensors
+```
+
+See [`.env.example`](.env.example) for every supported variable and its default.
+
+### 4. Run the tests
+
+```bash
+python manage.py test
+```
+
+```bash
+cd frontend
+npm test
+```
 
 ---
 
-## Command reference
+## Project Structure
 
-| Command | What it does |
+```text
+MEMORA/
+├── apps/
+│   ├── accounts/          # users, roles, verification, auth API + pages
+│   ├── journal/           # text entries and AI-assisted advanced search
+│   ├── audio/             # voice memos and the Groq processing pipeline
+│   ├── summaries/         # Gemini reflections, concept search, book preferences
+│   ├── media_library/     # uploads, collections, favourites, ComfyUI generation
+│   └── people/            # people, photos, face detection and tagging
+├── config/                # Django settings and root URL configuration
+├── frontend/
+│   ├── src/app/           # router and route guards
+│   ├── src/features/      # auth, dashboard, journal, audio, summaries, media, people, admin
+│   ├── src/components/    # shared, accessible UI primitives
+│   ├── src/services/      # API client, CSRF handling and feature API modules
+│   └── src/utils/         # speech, announcements, accessibility preferences
+├── docs/                  # API contract, ComfyUI guide, screenshots
+├── templates/             # server-rendered auth and error pages
+├── .github/workflows/     # CI: Django checks, tests and coverage
+├── requirements.txt       # pinned Python dependencies
+└── manage.py
+```
+
+---
+
+## Status and Known Limits
+
+**Implemented:** all six modules above — accounts, journal, voice memos, reflections and memory book, media library, and people — with their React interfaces, Django APIs and tests.
+
+**Not yet included:**
+
+- Production hosting for the Django API and database.
+- Owner-scoped media delivery in production. While `DEBUG` is on, Django serves `/media/` files without authentication; stored URLs are unguessable but are not an access-control boundary.
+- A task queue such as Celery. Audio processing currently runs on a background thread.
+- Server-side throttling and idempotency for the image-generation endpoint.
+
+---
+
+## Contributors
+
+Built by a five-person team.
+
+| Contributor | GitHub |
 | --- | --- |
-| `pip install --no-deps -r requirements.txt` | Install the Python dependencies without building `dlib` from source. |
-| `python manage.py check` | Sanity-check the project for configuration errors. Fast, touches nothing. |
-| `python manage.py migrate` | Apply database migrations (create/update tables). |
-| `python manage.py makemigrations` | Generate migrations after you change a `models.py`. |
-| `python manage.py createsuperuser` | Create an admin login for `/admin/`. |
-| `python manage.py runserver` | Start the local development server at `127.0.0.1:8000`. |
+| Alaa Ben Jeddi | [@AlaaBenJeddi29](https://github.com/AlaaBenJeddi29) |
+| Nouha Attafi | [@nouha-attafi](https://github.com/nouha-attafi) |
+| Achraf Benmouelli | [@AchrafBENMOUELLI](https://github.com/AchrafBENMOUELLI) |
+| Mariem Aouadi | [@mariemaouadi25](https://github.com/mariemaouadi25) |
+| haideradolfo | [@haideradolfo](https://github.com/haideradolfo) |
 
 ---
 
-## URLs available
-
-| URL | What it is |
-| --- | --- |
-| `/admin/` | Django admin site (built-in). |
-| `/api/accounts/` | Accounts API — session authentication (see below). |
-| `/api/journal/` | Journal API — no endpoints yet (planned). |
-| `/api/audio/` | Audio API — no endpoints yet (planned). |
-| `/api/summaries/` | Summaries API — no endpoints yet (planned). |
-| `/api/media/` | Media library API — list, upload, and local ComfyUI generation. |
-| `/api/people/` | People API — no endpoints yet (planned). |
-
-### Accounts / authentication endpoints
-
-Session-based authentication: a Django session cookie plus CSRF protection.
-No tokens and no extra dependencies.
-
-| Method | Path | Auth | What it does |
-| --- | --- | --- | --- |
-| `POST` | `/api/accounts/register/` | public | Create a user. Never grants staff/superuser. |
-| `POST` | `/api/accounts/login/` | public | Authenticate and start a session. |
-| `POST` | `/api/accounts/logout/` | required | End the current session. |
-| `GET` | `/api/accounts/me/` | required | Return the authenticated user's own data. |
-| `GET` | `/api/accounts/csrf/` | public | Set the `csrftoken` cookie for the frontend. |
-
-While authenticated, unsafe requests (`POST`/`PUT`/`PATCH`/`DELETE`) must
-echo the `csrftoken` cookie back in the `X-CSRFToken` header and be sent
-with credentials from the browser.
-
-### Media library endpoints
-
-| Method | Path | Auth | What it does |
-| --- | --- | --- | --- |
-| `GET` | `/api/media/` | required | List only the caller's media. |
-| `POST` | `/api/media/` | required | Upload an image (`multipart/form-data`, `file` field). |
-| `GET` | `/api/media/{id}/` | required | Read one owned media item (404 otherwise). |
-| `PATCH` | `/api/media/{id}/` | required | Update the `prompt` metadata of an owned item. |
-| `PUT` | `/api/media/{id}/` | required | Replace the `prompt` metadata (field required). |
-| `DELETE` | `/api/media/{id}/` | required | Delete an owned item and its unshared stored file. |
-| `POST` | `/api/media/generate/` | required | Generate with local ComfyUI and store an AI-generated image. |
-
-Uploads are validated from decoded image content and stored unchanged.
-`owner`, `file`, `media_type`, `status`, and provenance (`journal_entries`,
-`summary_id`, `provider`, `model`) are set by the server; detail updates only
-accept `prompt`. Deletion removes the database row first and the stored file
-after commit, unless another row still references it.
-API access is owner-scoped, but the stored file URL is an unguessable capability
-URL: while `DEBUG=True`, Django serves `/media/` without authentication, so the
-URL is not an access-control boundary. Production delivery is unresolved; see
-[`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) §3.5 and §4.11.
-Generation accepts a manual prompt, a real Module 1 `journal_entry_id`, or a
-real Module 3 `summary_id`; every ID is resolved against the signed-in owner
-before ComfyUI runs. Precedence is manual prompt → the summary's stored
-`illustration_prompt` → the journal entry's title and recap. Journal body text
-is never sent to ComfyUI. The endpoint returns `201` only after the validated
-image is stored, and failures leave no partial row or file. It uses **local ComfyUI**, so
-ComfyUI and a Stable Diffusion checkpoint must be installed and running first:
-see [`docs/COMFYUI.md`](docs/COMFYUI.md) for configuration, licensing, hardware
-limits, and the real-generation smoke test. No model or ComfyUI installation is
-bundled or verified by this repository.
-
----
-
-## Environment variables
-
-See `.env.example` for the full list of supported variables. Nothing
-secret is committed to this repository — only placeholder names.
-
-Media generation reads `COMFYUI_BASE_URL`, `COMFYUI_WORKFLOW_PATH`,
-`COMFYUI_CHECKPOINT`, `COMFYUI_TIMEOUT`, and `COMFYUI_REQUEST_TIMEOUT`.
-`COMFYUI_CHECKPOINT` is empty until a local model is installed. No token is
-used for image generation.
-
-Server-side generation limits are configurable with
-`MEDIA_GENERATION_MAX_PROMPT_LENGTH`, `MEDIA_GENERATION_ALLOWED_SIZES`,
-`MEDIA_GENERATION_MIN_STEPS`, `MEDIA_GENERATION_MAX_STEPS`, and
-`MEDIA_GENERATION_DEFAULT_STEPS`. Only these provider-supported inputs are
-forwarded to ComfyUI; unknown request fields are ignored. Sample-memory
-generation sends only the memory **title** to the provider, never the journal
-body, and prompts are excluded from application logs.
-
----
-
-## What's intentionally NOT here yet
-
-The journal, audio, summaries, and people modules are still empty — no models,
-serializers, or endpoints. AI summarization, audio transcription, cloud storage,
-and face recognition are also not implemented. The React app is a separate
-project in `frontend/`. See `docs/TEAM_WORKFLOW.md` for how we'll build the
-remaining work together.
+<div align="center">
+<sub>MEMORA — a private, multimodal journal. Built for one reader: you.</sub>
+</div>
